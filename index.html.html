@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoVoice Quest - Belajar 10 Konsep Dasar Geografi</title>
+    <!-- Tailwind CSS for rich modern UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for high-quality SVG icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font "Inter" -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-soft': 'bounceSoft 2s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'shake': 'shake 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        bounceSoft: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        shake: {
+                            '0%, 100%': { transform: 'translateX(0)' },
+                            '25%': { transform: 'translateX(-6px)' },
+                            '75%': { transform: 'translateX(6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbars for clean styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .concept-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .concept-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -8px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-slate-100 bg-slate-950 flex flex-col min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-900/80 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-earth-asia text-white text-xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">GeoVoice Quest</span>
+                    <span class="block text-xs text-slate-400 font-medium tracking-wider uppercase">Konsep Dasar Geografi</span>
+                </div>
+            </div>
+            
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex space-x-1">
+                <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-emerald-400 bg-slate-800/60" id="nav-dashboard">
+                    <i class="fa-solid fa-house mr-1.5"></i> Dashboard
+                </button>
+                <button onclick="switchTab('belajar')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800/40" id="nav-belajar">
+                    <i class="fa-solid fa-book-open mr-1.5"></i> Belajar Konsep
+                </button>
+                <button onclick="switchTab('game')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800/40" id="nav-game">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i> Main Game
+                </button>
+                <button onclick="switchTab('prompts')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800/40" id="nav-prompts">
+                    <i class="fa-solid fa-code mr-1.5"></i> Salin Prompt AI
+                </button>
+            </nav>
+
+            <!-- TTS Speaker Status Controls -->
+            <div class="flex items-center space-x-3">
+                <div id="tts-indicator" class="flex items-center space-x-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full text-xs font-semibold">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span id="tts-status-text">Suara Aktif</span>
+                </div>
+                <button onclick="toggleAudioMute()" id="mute-btn" class="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="Mute/Unmute">
+                    <i class="fa-solid fa-volume-high" id="mute-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Notification/Toast Box (Replaces alerts) -->
+    <div id="custom-toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 bg-slate-900 border border-emerald-500/30 text-slate-100 px-4 py-3 rounded-xl shadow-2xl max-w-sm pointer-events-none">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400" id="toast-icon-container">
+            <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm text-slate-100" id="toast-title">Informasi</h4>
+            <p class="text-xs text-slate-400 mt-0.5" id="toast-message">Pesan notifikasi di sini.</p>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- ================= TAB: DASHBOARD ================= -->
+        <section id="tab-content-dashboard" class="space-y-8 animate-fade-in">
+            <!-- Hero banner style layout -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950 via-slate-950 to-emerald-950 border border-emerald-500/20 p-8 sm:p-12 shadow-2xl">
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-3xl space-y-6">
+                    <span class="px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-wider border border-emerald-500/20">
+                        <i class="fa-solid fa-graduation-cap mr-1"></i> Media Pembelajaran Abad 21
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                        Kuasai <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">10 Konsep Dasar Geografi</span> Dengan Audio Interaktif
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+                        Selamat datang di media petualangan geografi yang didesain interaktif. Dengarkan penjelasan konsep geografi secara verbal, selesaikan misi quest peta imajiner, dan temukan cara cerdas merancang prompt AI pendidikan geografi sendiri.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <button onclick="switchTab('game')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-gamepad text-lg"></i>
+                            <span>Mulai GeoQuest Game</span>
+                        </button>
+                        <button onclick="switchTab('belajar')" class="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-all border border-slate-700 flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Pelajari Materi Suara</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between hover:border-emerald-500/30 transition-all duration-300 group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all duration-300">
+                            <i class="fa-solid fa-bullhorn text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Audio Narasi Interaktif</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Dilengkapi dengan pengisi suara otomatis yang membacakan pengertian, studi kasus, hingga kuis secara audio untuk meningkatkan retensi belajar siswa.
+                        </p>
+                    </div>
+                    <button onclick="switchTab('belajar')" class="text-emerald-400 text-sm font-semibold hover:text-emerald-300 flex items-center space-x-1.5 mt-6 group-hover:translate-x-1 transition-transform">
+                        <span>Buka Modul Belajar</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+                <!-- Card 2 -->
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between hover:border-emerald-500/30 transition-all duration-300 group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all duration-300">
+                            <i class="fa-solid fa-trophy text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Skenario GeoQuest Kuis</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Mainkan simulasi studi kasus kehidupan nyata di Indonesia, analisis konsep geografi yang sesuai, dan dapatkan skor XP tertinggi dengan performa bebas salah.
+                        </p>
+                    </div>
+                    <button onclick="switchTab('game')" class="text-emerald-400 text-sm font-semibold hover:text-emerald-300 flex items-center space-x-1.5 mt-6 group-hover:translate-x-1 transition-transform">
+                        <span>Bermain Sekarang</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+                <!-- Card 3 -->
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between hover:border-emerald-500/30 transition-all duration-300 group">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all duration-300">
+                            <i class="fa-solid fa-terminal text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Prompt Developer AI</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Mendapatkan formula prompt sistematis untuk mereplikasi atau mengembangkan game geografi serupa di chatbot AI favorit Anda demi kreativitas tanpa batas.
+                        </p>
+                    </div>
+                    <button onclick="switchTab('prompts')" class="text-emerald-400 text-sm font-semibold hover:text-emerald-300 flex items-center space-x-1.5 mt-6 group-hover:translate-x-1 transition-transform">
+                        <span>Salin Prompt AI</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: BELAJAR KONSEP ================= -->
+        <section id="tab-content-belajar" class="hidden space-y-8 animate-fade-in">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <h2 class="text-3xl font-extrabold text-white">10 Konsep Esensial Geografi</h2>
+                <p class="text-slate-400 text-sm">
+                    Klik kartu di bawah untuk melihat penjelasan, contoh kasus riil di Indonesia, serta dengarkan suara narator membacakannya untuk Anda.
+                </p>
+            </div>
+
+            <!-- Concept Flashcards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="concepts-container">
+                <!-- Content injected dynamically via Javascript to keep logic dry -->
+            </div>
+        </section>
+
+        <!-- ================= TAB: MAIN GAME ================= -->
+        <section id="tab-content-game" class="hidden space-y-8 animate-fade-in">
+            
+            <!-- Game Start / Dashboard Screen -->
+            <div id="game-welcome-screen" class="max-w-xl mx-auto p-8 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-6 shadow-2xl">
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 text-4xl animate-bounce-soft">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-black text-white">Mulai Petualangan GeoVoice Quest</h2>
+                    <p class="text-slate-400 text-sm">
+                        Anda akan diuji dengan 10 skenario fenomena geosfer di Indonesia. Tebaklah konsep geografi esensial mana yang paling relevan dengan mendengar studi kasus secara audio!
+                    </p>
+                </div>
+
+                <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-left space-y-2.5">
+                    <h4 class="font-bold text-sm text-emerald-400 flex items-center">
+                        <i class="fa-solid fa-circle-info mr-2"></i> Peraturan Main:
+                    </h4>
+                    <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li>Dengarkan atau baca skenario kasus yang muncul.</li>
+                        <li>Pilihlah 1 dari 4 jawaban pilihan ganda konsep geografi.</li>
+                        <li>Dapatkan +10 XP untuk setiap jawaban yang benar.</li>
+                        <li>Hindari kesalahan untuk mendapatkan predikat "Grandmaster Geograf"!</li>
+                    </ul>
+                </div>
+
+                <button onclick="startGame()" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-base transition-all shadow-lg shadow-emerald-500/25 transform hover:scale-[1.02]">
+                    <i class="fa-solid fa-circle-play mr-1.5"></i> Mulai Misi Sekarang
+                </button>
+            </div>
+
+            <!-- Active Gameplay Board -->
+            <div id="game-play-screen" class="hidden max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left Sidebar: Progress Tracking -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-6">
+                        <h3 class="font-bold text-slate-300 text-sm uppercase tracking-wider">Status Pemain</h3>
+                        
+                        <!-- XP Indicator -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-xs font-semibold">
+                                <span class="text-slate-400">Total Skor XP</span>
+                                <span class="text-emerald-400" id="game-xp">0 XP</span>
+                            </div>
+                            <div class="w-full bg-slate-950 rounded-full h-3 overflow-hidden border border-slate-800 p-0.5">
+                                <div id="game-xp-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Steps / Level tracker -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-xs font-semibold">
+                                <span class="text-slate-400">Kemajuan Quest</span>
+                                <span class="text-slate-300" id="game-progress-text">Misi 1 / 10</span>
+                            </div>
+                            <div class="grid grid-cols-10 gap-1" id="quest-dots-container">
+                                <!-- Generated by JS: dots for 10 questions -->
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-800 pt-4 flex justify-between text-xs text-slate-400">
+                            <div>
+                                <p class="font-semibold text-slate-300">Presisi</p>
+                                <p id="accuracy-stat" class="text-emerald-400 font-extrabold text-base">100%</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold text-slate-300">Nyawa / Hati</p>
+                                <div class="flex space-x-0.5 mt-1 text-rose-500" id="game-hearts-container">
+                                    <i class="fa-solid fa-heart"></i>
+                                    <i class="fa-solid fa-heart"></i>
+                                    <i class="fa-solid fa-heart"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Helpful tip card -->
+                    <div class="p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/10 text-xs text-slate-400 space-y-2">
+                        <h4 class="font-bold text-emerald-400 flex items-center">
+                            <i class="fa-solid fa-lightbulb mr-1.5"></i> Tips Geografis:
+                        </h4>
+                        <p class="leading-relaxed">
+                            Konsep geografi sering kali tumpang tindih. Carilah fokus utama dari teks. Jika membahas rute/jalan, itu cenderung "Keterjangkauan". Jika bentuk relief bumi, itu "Morfologi".
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Side: Question Box -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 space-y-6 relative overflow-hidden" id="question-card-container">
+                        <!-- Top status inside card -->
+                        <div class="flex justify-between items-center">
+                            <span class="px-3 py-1 rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                                Skenario Geosfer
+                            </span>
+                            <button onclick="readQuestionAloud()" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold transition-colors flex items-center space-x-1.5" id="speak-question-btn">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>Dengarkan Narasi</span>
+                            </button>
+                        </div>
+
+                        <!-- Skenario Teks -->
+                        <div class="space-y-4">
+                            <h3 id="current-question-text" class="text-xl sm:text-2xl font-bold text-white leading-relaxed">
+                                Loading Skenario...
+                            </h3>
+                            <p id="current-question-case" class="text-sm text-slate-400 leading-relaxed italic border-l-4 border-slate-700 pl-4 bg-slate-950/40 py-2 rounded-r-lg">
+                                Kasus detail...
+                            </p>
+                        </div>
+
+                        <!-- Options grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2" id="options-grid">
+                            <!-- Answer buttons will be injected here dynamically by JS -->
+                        </div>
+
+                        <!-- Action Bar / Next Question (Initially Hidden) -->
+                        <div id="game-feedback-panel" class="hidden flex flex-col sm:flex-row justify-between items-center p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 gap-4">
+                            <div class="flex items-center space-x-3 text-left">
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg" id="feedback-icon-container">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-white" id="feedback-title">Jawaban Benar!</h4>
+                                    <p class="text-xs text-slate-300" id="feedback-desc">Penjelasan konsep.</p>
+                                </div>
+                            </div>
+                            <button onclick="nextQuestion()" class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-all shadow-md">
+                                Misi Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Finished Summary Screen -->
+            <div id="game-finished-screen" class="hidden max-w-xl mx-auto p-8 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-6 shadow-2xl">
+                <div class="w-24 h-24 mx-auto rounded-full bg-yellow-500/10 flex items-center justify-center text-yellow-400 text-5xl animate-bounce-soft">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-black text-white">Misi Selesai!</h2>
+                    <p class="text-slate-400 text-sm">
+                        Anda telah menyelesaikan seluruh modul kuis konsep dasar ilmu geografi. Berikut pencapaian Anda:
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="block text-xs text-slate-500 uppercase tracking-wider font-bold">Skor XP Akhir</span>
+                        <span class="text-2xl font-black text-emerald-400" id="final-xp-text">100 XP</span>
+                    </div>
+                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800">
+                        <span class="block text-xs text-slate-500 uppercase tracking-wider font-bold">Predikat Geograf</span>
+                        <span class="text-base font-black text-yellow-400 mt-1 block" id="final-rank-text">Grandmaster Geograf</span>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950/50 rounded-xl border border-slate-800 text-xs text-slate-400 text-left leading-relaxed">
+                    <span class="font-bold text-white block mb-1">Analisis Hasil Belajar Anda:</span>
+                    Melalui audio interaktif ini, Anda telah menunjukkan kepekaan dalam mengklasifikasikan 10 fenomena alam & manusia berdasarkan kaca mata geografi modern. Pertahankan pemahaman spasial ini!
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="startGame()" class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold transition-all hover:brightness-110">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Ulangi Game
+                    </button>
+                    <button onclick="switchTab('belajar')" class="flex-1 py-3.5 rounded-xl bg-slate-800 text-slate-200 font-bold transition-all hover:bg-slate-700">
+                        <i class="fa-solid fa-book-open mr-1.5"></i> Review Materi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB: PROMPT AI DEVELOPER ================= -->
+        <section id="tab-content-prompts" class="hidden space-y-8 animate-fade-in">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-wider border border-emerald-500/20">
+                    <i class="fa-solid fa-code mr-1"></i> Developer Kit
+                </span>
+                <h2 class="text-3xl font-extrabold text-white">Prompt Generator & Kustomisasi</h2>
+                <p class="text-slate-400 text-sm">
+                    Gunakan prompt berkualitas industri di bawah ini untuk membuat, memperluas, atau menghasilkan skenario game edukasi baru dengan bantuan model AI (seperti Gemini).
+                </p>
+            </div>
+
+            <!-- Prompts Collection Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Prompt 1 -->
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-2.5 py-1 rounded-md">PROMPT LEVEL 1</span>
+                            <span class="text-xs text-slate-500"><i class="fa-solid fa-message"></i> Percakapan Kasual</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Skenario Generator Baru</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Prompt ini berguna untuk meminta AI menciptakan 10 studi kasus unik geografi bercirikan lingkungan pedesaan Indonesia secara otomatis, yang terstruktur dengan format JSON.
+                        </p>
+                        
+                        <div class="relative bg-slate-950 p-4 rounded-xl border border-slate-800 mt-2">
+                            <pre class="text-xs text-slate-300 font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-48" id="prompt-text-1">Buatkan saya 10 skenario studi kasus interaktif untuk materi Geografi SMA kelas X mengenai "10 Konsep Dasar Geografi" berbasis fenomena riil wilayah perdesaan dan pesisir di Indonesia. 
+
+Gunakan format JSON yang valid dengan struktur array of object seperti ini:
+[
+  {
+    "id": 1,
+    "concept": "[Nama Konsep]",
+    "question": "[Deskripsi Skenario Kasus Singkat]",
+    "details": "[Narasi naratif yang dibacakan oleh voice generator]",
+    "options": ["A", "B", "C", "D"],
+    "answer": "[Pilihan Benar]",
+    "explanation": "[Alasan ilmiah geografis mengapa konsep tersebut adalah jawaban yang tepat]"
+  }
+]
+
+Pastikan studi kasus sangat bervariasi dari Aceh hingga Papua!</pre>
+                        </div>
+                    </div>
+                    <button onclick="copyToClipboard('prompt-text-1')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-colors flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Salin Prompt JSON Generator</span>
+                    </button>
+                </div>
+
+                <!-- Prompt 2 -->
+                <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-teal-400 uppercase tracking-widest bg-teal-500/10 px-2.5 py-1 rounded-md">PROMPT SYSTEM / ADVANCED</span>
+                            <span class="text-xs text-slate-500"><i class="fa-solid fa-robot"></i> System Prompt AI</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Interactive Voice Agent RPG Geografi</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Beri instruksi ini kepada model bahasa besar (LLM) untuk bertindak sebagai pemandu RPG geografi interaktif bersuara (menggunakan Gemini Live API / TTS).
+                        </p>
+                        
+                        <div class="relative bg-slate-950 p-4 rounded-xl border border-slate-800 mt-2">
+                            <pre class="text-xs text-slate-300 font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-48" id="prompt-text-2">Bertindaklah sebagai "GeoGuide", seorang asisten AI interaktif sekaligus narator game Role-Playing Game (RPG) Pendidikan Geografi Indonesia. 
+
+Tugas Anda:
+1. Mulailah percakapan dengan menyapa pengguna dengan ceria sebagai petualang geospasial pemula.
+2. Berikan narasi suara singkat yang menceritakan bahwa pengguna sedang berdiri di depan kawah Gunung Merapi atau di pelabuhan Tanjung Priok.
+3. Ajukan satu pertanyaan berbasis studi kasus yang menguji salah satu dari 10 Konsep Geografi (Lokasi, Jarak, Keterjangkauan, Pola, Morfologi, Aglomerasi, Nilai Kegunaan, Interaksi, Diferensiasi Area, Keterkaitan Ruang).
+4. Tunggu respons jawaban dari pengguna (bisa berupa teks atau suara).
+5. Berikan feedback ramah secara audio, berikan poin XP, lalu lanjutkan ke petualangan di kota Indonesia berikutnya secara berantai.
+6. Jaga nada bicara tetap menginspirasi, santai, dan penuh pengetahuan ilmiah layaknya Profesor Geografi!</pre>
+                        </div>
+                    </div>
+                    <button onclick="copyToClipboard('prompt-text-2')" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-colors flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Salin System Prompt RPG</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+        <p>© 2026 GeoVoice Quest. Dibuat dengan cinta untuk Pendidikan Geografi Nusantara.</p>
+    </footer>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // Web Audio Synthesizer for Retro Game Sound Effects (No external URLs needed!)
+        const AudioSynth = {
+            ctx: null,
+
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            },
+
+            playSuccess() {
+                this.init();
+                const now = this.ctx.currentTime;
+                
+                // Play a sweet retro arpeggio
+                this.playTone(523.25, 0.1, now); // C5
+                this.playTone(659.25, 0.1, now + 0.1); // E5
+                this.playTone(783.99, 0.15, now + 0.2); // G5
+                this.playTone(1046.50, 0.25, now + 0.35); // C6
+            },
+
+            playWrong() {
+                this.init();
+                const now = this.ctx.currentTime;
+                
+                // Low buzzer style drop
+                this.playTone(196.00, 0.15, now); // G3
+                this.playTone(164.81, 0.3, now + 0.15); // E3
+            },
+
+            playVictory() {
+                this.init();
+                const now = this.ctx.currentTime;
+                // Heroic fanfar
+                this.playTone(523.25, 0.15, now);
+                this.playTone(523.25, 0.15, now + 0.18);
+                this.playTone(523.25, 0.15, now + 0.36);
+                this.playTone(659.25, 0.25, now + 0.54);
+                this.playTone(783.99, 0.5, now + 0.8);
+            },
+
+            playTone(frequency, duration, startTime) {
+                if (isMuted) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.value = frequency;
+
+                gain.gain.setValueAtTime(0.15, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            }
+        };
+
+        // 10 core concepts data with detailed cases for Indonesian locale
+        const GEOGRAPHY_CONCEPTS = [
+            {
+                id: "lokasi",
+                title: "10 Konsep Geografi",
+                name: "Konsep Lokasi",
+                short: "Kedudukan suatu objek di permukaan bumi.",
+                desc: "Menunjukkan tempat atau letak suatu fenomena di muka bumi. Terbagi menjadi lokasi absolut (koordinat lintang & bujur tetap) dan lokasi relatif (berdasarkan sekitarnya).",
+                example: "Indonesia berada di antara Benua Asia dan Australia.",
+                ttsText: "Konsep Lokasi. Menunjukkan letak suatu fenomena di muka bumi. Contohnya, Indonesia berada di antara dua samudra dan dua benua."
+            },
+            {
+                id: "jarak",
+                title: "10 Konsep Geografi",
+                name: "Konsep Jarak",
+                short: "Rentang ruang antara dua lokasi berbeda.",
+                desc: "Jarak terbagi menjadi jarak absolut (meter/kilometer) dan jarak relatif (ditentukan oleh waktu perjalanan atau kemudahan akses).",
+                example: "Perjalanan dari Jakarta ke Bandung memerlukan waktu sekitar 3 jam.",
+                ttsText: "Konsep Jarak. Menghubungkan dua lokasi. Contohnya, perjalanan dari Jakarta ke Bandung membutuhkan waktu tiga jam via tol Cipularang."
+            },
+            {
+                id: "keterjangkauan",
+                title: "10 Konsep Geografi",
+                name: "Konsep Keterjangkauan",
+                short: "Kemudahan mencapai suatu lokasi tertentu.",
+                desc: "Bukan hanya soal jarak fisik, melainkan ketersediaan sarana transportasi, kondisi jalan, atau rintangan alam.",
+                example: "Distribusi logistik ke wilayah pegunungan Papua harus menggunakan helikopter.",
+                ttsText: "Konsep Keterjangkauan. Terkait kemudahan akses menuju suatu lokasi. Contohnya, bahan pokok di pegunungan tengah Papua harus didistribusikan menggunakan pesawat udara karena keterbatasan jalan darat."
+            },
+            {
+                id: "pola",
+                title: "10 Konsep Geografi",
+                name: "Konsep Pola",
+                short: "Susunan atau persebaran fenomena di bumi.",
+                desc: "Menunjukkan keteraturan tata letak fenomena di permukaan bumi, baik fenomena alam maupun fenomena sosial buatan manusia.",
+                example: "Pemukiman penduduk di sepanjang garis pantai utara Jawa membentuk pola memanjang.",
+                ttsText: "Konsep Pola. Bentuk atau persebaran fenomena. Contohnya, pemukiman warga di pesisir pantai cenderung memanjang mengikuti garis pantai."
+            },
+            {
+                id: "morfologi",
+                title: "10 Konsep Geografi",
+                name: "Konsep Morfologi",
+                short: "Bentuk permukaan bumi akibat tenaga endogen & eksogen.",
+                desc: "Menggambarkan relief bumi, seperti pegunungan, lembah, dataran tinggi, depresi, atau dataran rendah.",
+                example: "Dataran tinggi Dieng merupakan wilayah vulkanis yang dingin.",
+                ttsText: "Konsep Morfologi. Bentuk relief permukaan bumi. Contohnya, kawasan dataran tinggi Dieng terbentuk dari aktivitas vulkanik purba."
+            },
+            {
+                id: "aglomerasi",
+                title: "10 Konsep Geografi",
+                name: "Konsep Aglomerasi",
+                short: "Kecenderungan pengelompokan fenomena sejenis.",
+                desc: "Fenomena pemusatan aktivitas atau objek pada suatu kawasan tertentu yang menguntungkan.",
+                example: "Industri manufaktur berkumpul di wilayah Jababeka, Cikarang.",
+                ttsText: "Konsep Aglomerasi. Pengelompokan fenomena sejenis. Contohnya, kawasan industri manufaktur besar yang terkonsentrasi di daerah Cikarang."
+            },
+            {
+                id: "nilai-kegunaan",
+                title: "10 Konsep Geografi",
+                name: "Konsep Nilai Kegunaan",
+                short: "Manfaat relatif suatu tempat bagi orang berbeda.",
+                desc: "Suatu daerah memiliki nilai manfaat yang berbeda-beda bagi kelompok manusia yang berbeda tergantung kebutuhan hidup mereka.",
+                example: "Pantai berpasir putih sangat bernilai untuk wisata, namun bagi nelayan itu tempat berlabuhnya kapal.",
+                ttsText: "Konsep Nilai Kegunaan. Nilai manfaat suatu wilayah yang bersifat subjektif. Contohnya, kawasan pantai Kuta sangat bernilai untuk turis berselancar, namun bagi nelayan setempat merupakan tempat berlabuhnya perahu tangkap ikan."
+            },
+            {
+                id: "interaksi",
+                title: "10 Konsep Geografi",
+                name: "Konsep Interaksi & Interdependensi",
+                short: "Hubungan timbal balik antarwilayah berbeda.",
+                desc: "Adanya ketergantungan antarwilayah karena perbedaan sumber daya, sehingga memicu aliran barang, jasa, ide, atau manusia.",
+                example: "Kota membutuhkan pasokan sayur dari desa, sementara desa memerlukan teknologi dari kota.",
+                ttsText: "Konsep Interaksi dan Interdependensi. Hubungan timbal balik dan saling ketergantungan. Contohnya, aliran sayur-mayur dari pedesaan Bogor dikirim untuk memenuhi kebutuhan pangan warga perkotaan Jakarta."
+            },
+            {
+                id: "diferensiasi-area",
+                title: "10 Konsep Geografi",
+                name: "Konsep Diferensiasi Area",
+                short: "Kekhasan atau perbedaan unik antarwilayah.",
+                desc: "Menyoroti bahwa setiap tempat di muka bumi bersifat unik dan memiliki perbedaan corak fisik atau sosial yang khas dibanding tempat lainnya.",
+                example: "Penduduk daerah pantai bermata pencaharian sebagai nelayan, sedangkan pegunungan sebagai petani kebun.",
+                ttsText: "Konsep Diferensiasi Area. Perbedaan keunikan antar wilayah. Contohnya, penduduk pesisir bermata pencaharian sebagai nelayan, berbeda dengan penduduk pegunungan yang bertani sayuran."
+            },
+            {
+                id: "keterkaitan-ruang",
+                title: "10 Konsep Geografi",
+                name: "Konsep Keterkaitan Ruang",
+                short: "Hubungan sebab-akibat antarfenomena di ruang berbeda.",
+                desc: "Menunjukkan derajat hubungan persebaran antar fenomena di suatu wilayah yang memengaruhi wilayah lainnya secara spasial.",
+                example: "Kebakaran hutan di Sumatra menyebabkan kabut asap hingga Singapura.",
+                ttsText: "Konsep Keterkaitan Ruang. Hubungan sebab akibat antar wilayah. Contohnya, peristiwa kebakaran hutan di pulau Sumatra menimbulkan kabut asap pekat hingga mengganggu kualitas udara negara tetangga Singapura."
+            }
+        ];
+
+        // 10 Detailed Questions for interactive Play
+        const QUIZ_QUESTIONS = [
+            {
+                id: 1,
+                question: "Pembangunan jembatan Suramadu mempermudah mobilitas masyarakat dari Surabaya menuju Madura secara cepat dan murah.",
+                details: "Dengarkan skenario ini: Jembatan Suramadu menghubungkan pulau Jawa dan pulau Madura. Dahulu harus naik kapal feri berjam-jam, kini hanya butuh beberapa menit menggunakan sepeda motor. Konsep apa yang paling menggambarkan kemudahan transportasi ini?",
+                options: ["Konsep Lokasi", "Konsep Keterjangkauan", "Konsep Morfologi", "Konsep Aglomerasi"],
+                answer: "Konsep Keterjangkauan",
+                explanation: "Kemudahan menjangkau suatu wilayah (baik dari waktu tempuh, biaya, maupun ketersediaan sarana) erat kaitannya dengan Keterjangkauan."
+            },
+            {
+                id: 2,
+                question: "Daerah hilir sungai di Jakarta sering dilanda banjir karena kiriman air akibat hujan lebat yang terjadi di daerah hulu Bogor.",
+                details: "Fenomena banjir Jakarta sering disebabkan karena air kiriman dari kawasan puncak Bogor. Ada hubungan sebab-akibat antar-ruang yang berbeda. Konsep geografi manakah yang tepat?",
+                options: ["Konsep Jarak", "Konsep Nilai Kegunaan", "Konsep Keterkaitan Ruang", "Konsep Pola"],
+                answer: "Konsep Keterkaitan Ruang",
+                explanation: "Hujan di hulu berdampak banjir di hilir menunjukkan keterkaitan hubungan bersebab-akibat antar-wilayah yang berdekatan."
+            },
+            {
+                id: 3,
+                question: "Banyak ditemukannya pemukiman kumuh terpusat di sepanjang bantaran sungai daerah perkotaan besar karena keterbatasan lahan.",
+                details: "Mengapa pemukiman liar cenderung memusat di pinggiran rel kereta atau bantaran sungai di kota-kota besar? Kecenderungan mengelompok ini merujuk pada konsep...",
+                options: ["Konsep Aglomerasi", "Konsep Diferensiasi Area", "Konsep Jarak", "Konsep Morfologi"],
+                answer: "Konsep Aglomerasi",
+                explanation: "Aglomerasi membahas kecenderungan pengelompokan aktivitas manusia atau fenomena geosfer pada ruang tertentu."
+            },
+            {
+                id: 4,
+                question: "Kepulauan Raja Ampat di Papua memiliki lanskap gugusan pulau karang indah yang sangat diminati oleh wisatawan dunia untuk menyelam.",
+                details: "Raja Ampat sangat diminati wisatawan karena keindahan bawah lautnya yang memesona. Namun bagi ilmuwan kelautan, wilayah tersebut bernilai tinggi sebagai laboratorium penelitian terumbu karang purba. Manfaat yang berbeda dari satu tempat menggambarkan...",
+                options: ["Konsep Nilai Kegunaan", "Konsep Lokasi", "Konsep Pola", "Konsep Jarak"],
+                answer: "Konsep Nilai Kegunaan",
+                explanation: "Suatu wilayah memiliki nilai atau fungsi kegunaan yang berbeda-beda bagi orang atau kepentingan yang berbeda."
+            },
+            {
+                id: 5,
+                question: "Kota Bandung terletak di cekungan dataran tinggi yang dikelilingi oleh pegunungan megah di sekitarnya.",
+                details: "Kota Bandung secara fisiografis berbentuk cekungan raksasa mirip mangkuk, terbentuk dari danau purba yang mengering. Kondisi bentuk muka bumi ini dianalisis dengan konsep...",
+                options: ["Konsep Morfologi", "Konsep Aglomerasi", "Konsep Lokasi", "Konsep Keterkaitan Ruang"],
+                answer: "Konsep Morfologi",
+                explanation: "Bentuk relief permukaan bumi seperti cekungan, bukit, lembah, dan gunung digambarkan secara ilmiah lewat morfologi."
+            },
+            {
+                id: 6,
+                question: "Candi Borobudur terletak di Jalan Badrawati, Borobudur, Magelang, Jawa Tengah secara administratif wilayah Indonesia.",
+                details: "Letak pasti dari candi Borobudur yang dapat dicari menggunakan sistem koordinat global atau nama wilayah administrasi yang spesifik mengacu kepada...",
+                options: ["Konsep Jarak", "Konsep Lokasi", "Konsep Pola", "Konsep Keterjangkauan"],
+                answer: "Konsep Lokasi",
+                explanation: "Lokasi mengacu pada kedudukan atau letak objek di permukaan bumi, baik posisi absolut maupun relatif."
+            },
+            {
+                id: 7,
+                question: "Sayuran segar dari petani lereng Gunung Merbabu didistribusikan ke supermarket di kota Semarang, sementara pupuk dikirim dari kota ke desa.",
+                details: "Skenario aliran komoditas pangan dari pedesaan Boyolali ke wilayah perkotaan Semarang dan sebaliknya menunjukkan hubungan timbal balik...",
+                options: ["Konsep Interaksi & Interdependensi", "Konsep Diferensiasi Area", "Konsep Morfologi", "Konsep Aglomerasi"],
+                answer: "Konsep Interaksi & Interdependensi",
+                explanation: "Interaksi ditandai dengan adanya aliran barang/manusia dan ketergantungan saling menguntungkan antar wilayah."
+            },
+            {
+                id: 8,
+                question: "Tanah di lereng pegunungan sangat subur untuk perkebunan teh, sedangkan tanah di dataran rendah pesisir utara cocok untuk tambak garam.",
+                details: "Perbedaan karakteristik fisik tanah dan potensi alam yang unik antara pegunungan dan pantai berpasir menunjukkan...",
+                options: ["Konsep Diferensiasi Area", "Konsep Jarak", "Konsep Pola", "Konsep Keterjangkauan"],
+                answer: "Konsep Diferensiasi Area",
+                explanation: "Diferensiasi area membahas keunikan karakteristik fisik maupun sosial yang membedakan satu wilayah dengan wilayah lainnya."
+            },
+            {
+                id: 9,
+                question: "Wilayah pemukiman penduduk di sepanjang jalan raya utama trans-Sumatra diposisikan membentuk jalur lurus mengikuti aspal jalan.",
+                details: "Perhatikan susunan tata rumah warga yang memanjang sepanjang jalur transportasi raya di Sumatra. Konsep susunan geometris spasial ini disebut...",
+                options: ["Konsep Pola", "Konsep Nilai Kegunaan", "Konsep Morfologi", "Konsep Lokasi"],
+                answer: "Konsep Pola",
+                explanation: "Pola adalah keteraturan susunan geometris atau bentuk persebaran fenomena di permukaan bumi."
+            },
+            {
+                id: 10,
+                question: "Siswa SMA Negeri 1 berjalan kaki sejauh 500 meter untuk pergi ke sekolah, sedangkan siswa lain menempuh perjalanan selama 30 menit dengan motor.",
+                details: "Gambaran mengenai panjang lintasan fisik (500 meter) maupun perkiraan waktu tempuh (30 menit) antar-ruang dianalisis dengan konsep...",
+                options: ["Konsep Jarak", "Konsep Keterjangkauan", "Konsep Lokasi", "Konsep Keterkaitan Ruang"],
+                answer: "Konsep Jarak",
+                explanation: "Jarak adalah rentang pemisah antara satu titik dengan titik lainnya yang dinyatakan dalam ukuran panjang maupun waktu."
+            }
+        ];
+
+        // State variables
+        let currentTab = 'dashboard';
+        let isMuted = false;
+        let currentQuestionIdx = 0;
+        let playerXp = 0;
+        let playerHearts = 3;
+        let answersGiven = 0;
+        let correctAnswersCount = 0;
+        let isAnsweredThisTurn = false;
+
+        // Initialize Audio context trigger on first user interaction to satisfy browser policies
+        window.onload = function() {
+            renderBelajarTab();
+            switchTab('dashboard');
+            
+            // Soft welcome speak
+            speakNarrative("Selamat datang di game edukasi geografi!");
+        };
+
+        // Navigation tab switching
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // Toggle view visibility
+            document.getElementById('tab-content-dashboard').classList.add('hidden');
+            document.getElementById('tab-content-belajar').classList.add('hidden');
+            document.getElementById('tab-content-game').classList.add('hidden');
+            document.getElementById('tab-content-prompts').classList.add('hidden');
+
+            document.getElementById(`tab-content-${tabId}`).classList.remove('hidden');
+
+            // Reset navigation button states
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white hover:bg-slate-800/40";
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-emerald-400 bg-slate-800/60";
+            }
+
+            // Stop any ongoing speech when switching tabs
+            window.speechSynthesis.cancel();
+        }
+
+        // Mute/Unmute toggle for Web Speech and Web Audio APIs
+        function toggleAudioMute() {
+            isMuted = !isMuted;
+            const muteIcon = document.getElementById('mute-icon');
+            const statusText = document.getElementById('tts-status-text');
+            const indicator = document.getElementById('tts-indicator');
+
+            if (isMuted) {
+                muteIcon.className = "fa-solid fa-volume-xmark text-rose-500 animate-pulse";
+                statusText.innerText = "Suara Nonaktif";
+                indicator.className = "flex items-center space-x-2 bg-rose-500/10 text-rose-400 border border-rose-500/20 px-3 py-1.5 rounded-full text-xs font-semibold";
+                window.speechSynthesis.cancel();
+            } else {
+                muteIcon.className = "fa-solid fa-volume-high text-emerald-400";
+                statusText.innerText = "Suara Aktif";
+                indicator.className = "flex items-center space-x-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1.5 rounded-full text-xs font-semibold";
+                speakNarrative("Suara diaktifkan kembali.");
+            }
+        }
+
+        // TTS Speech synthesis wrapper
+        function speakNarrative(text) {
+            if (isMuted) return;
+            
+            // Stop any pending speech first
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID'; // Force Indonesian voice
+            utterance.rate = 0.95; // Slightly slower for clear instruction
+            
+            // Attempt to fetch ID-id locale voice if present in the browser
+            const voices = window.speechSynthesis.getVoices();
+            const indonesianVoice = voices.find(voice => voice.lang.includes('id'));
+            if (indonesianVoice) {
+                utterance.voice = indonesianVoice;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Renders the study cards in Belajar Konsep tab
+        function renderBelajarTab() {
+            const container = document.getElementById('concepts-container');
+            container.innerHTML = "";
+
+            GEOGRAPHY_CONCEPTS.forEach(concept => {
+                const card = document.createElement('div');
+                card.className = "concept-card p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4 cursor-pointer relative overflow-hidden group";
+                card.setAttribute('onclick', `speakConcept('${concept.id}')`);
+                card.innerHTML = `
+                    <div class="absolute right-3 top-3 w-8 h-8 rounded-full bg-slate-800/80 group-hover:bg-emerald-500/20 group-hover:text-emerald-400 flex items-center justify-center text-slate-500 transition-colors">
+                        <i class="fa-solid fa-volume-high text-sm"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-xs text-emerald-400 uppercase tracking-widest font-bold">${concept.title}</span>
+                        <h3 class="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">${concept.name}</h3>
+                    </div>
+                    <p class="text-xs text-emerald-300/90 font-medium italic">${concept.short}</p>
+                    <p class="text-slate-400 text-xs leading-relaxed border-t border-slate-800 pt-3">${concept.desc}</p>
+                    <div class="bg-slate-950 p-2.5 rounded-lg text-slate-300 text-xs flex items-start space-x-2">
+                        <span class="text-emerald-400 font-bold">Contoh:</span>
+                        <span class="italic leading-relaxed">${concept.example}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function speakConcept(conceptId) {
+            const concept = GEOGRAPHY_CONCEPTS.find(c => c.id === conceptId);
+            if (concept) {
+                showToast("Membacakan...", `Narator suara menjelaskan tentang ${concept.name}`, "fa-volume-high");
+                speakNarrative(concept.ttsText);
+            }
+        }
+
+        // ================= GAME ENGINE LOGIC =================
+        function startGame() {
+            // Reset states
+            currentQuestionIdx = 0;
+            playerXp = 0;
+            playerHearts = 3;
+            answersGiven = 0;
+            correctAnswersCount = 0;
+            isAnsweredThisTurn = false;
+
+            document.getElementById('game-welcome-screen').classList.add('hidden');
+            document.getElementById('game-finished-screen').classList.add('hidden');
+            document.getElementById('game-play-screen').classList.remove('hidden');
+
+            updateGameStats();
+            renderQuestion();
+            showToast("Quest Dimulai!", "Dengarkan skenario suara yang dibacakan asisten.", "fa-earth-asia");
+        }
+
+        function updateGameStats() {
+            document.getElementById('game-xp').innerText = `${playerXp} XP`;
+            const xpPercent = Math.min((playerXp / 100) * 100, 100);
+            document.getElementById('game-xp-bar').style.width = `${xpPercent}%`;
+
+            document.getElementById('game-progress-text').innerText = `Misi ${currentQuestionIdx + 1} / 10`;
+
+            // Render hearts
+            const heartsContainer = document.getElementById('game-hearts-container');
+            heartsContainer.innerHTML = "";
+            for (let i = 0; i < 3; i++) {
+                if (i < playerHearts) {
+                    heartsContainer.innerHTML += `<i class="fa-solid fa-heart animate-pulse"></i>`;
+                } else {
+                    heartsContainer.innerHTML += `<i class="fa-regular fa-heart opacity-30"></i>`;
+                }
+            }
+
+            // Accuracy stat
+            const accuracy = answersGiven > 0 ? Math.round((correctAnswersCount / answersGiven) * 100) : 100;
+            document.getElementById('accuracy-stat').innerText = `${accuracy}%`;
+
+            // Draw progress dots
+            const dotsContainer = document.getElementById('quest-dots-container');
+            dotsContainer.innerHTML = "";
+            for (let i = 0; i < 10; i++) {
+                let colorClass = "bg-slate-800";
+                if (i < currentQuestionIdx) colorClass = "bg-emerald-500";
+                else if (i === currentQuestionIdx) colorClass = "bg-yellow-500 animate-pulse";
+                dotsContainer.innerHTML += `<div class="h-2 rounded-full ${colorClass}"></div>`;
+            }
+        }
+
+        function renderQuestion() {
+            isAnsweredThisTurn = false;
+            document.getElementById('game-feedback-panel').classList.add('hidden');
+            document.getElementById('question-card-container').classList.remove('animate-shake');
+
+            const currentQ = QUIZ_QUESTIONS[currentQuestionIdx];
+            document.getElementById('current-question-text').innerText = currentQ.question;
+            document.getElementById('current-question-case').innerText = currentQ.details;
+
+            // Render option buttons
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = "";
+
+            currentQ.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 text-left rounded-xl border border-slate-800 hover:border-emerald-500 bg-slate-950 hover:bg-slate-900/50 text-slate-200 hover:text-white font-medium text-sm transition-all duration-200 focus:outline-none flex justify-between items-center group";
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <i class="fa-regular fa-circle text-slate-700 group-hover:text-emerald-500 transition-colors"></i>
+                `;
+                btn.setAttribute('onclick', `submitAnswer(this, "${opt}")`);
+                optionsGrid.appendChild(btn);
+            });
+
+            // Automatically read question upon load
+            setTimeout(() => {
+                readQuestionAloud();
+            }, 500);
+        }
+
+        function readQuestionAloud() {
+            const currentQ = QUIZ_QUESTIONS[currentQuestionIdx];
+            const textToSpeak = `Skenario ${currentQuestionIdx + 1}. ${currentQ.details}. Manakah konsep geografi yang tepat?`;
+            speakNarrative(textToSpeak);
+        }
+
+        function submitAnswer(btnElement, chosenAnswer) {
+            if (isAnsweredThisTurn) return;
+            isAnsweredThisTurn = true;
+            answersGiven++;
+
+            const currentQ = QUIZ_QUESTIONS[currentQuestionIdx];
+            const isCorrect = chosenAnswer === currentQ.answer;
+
+            // Disable all buttons in options grid
+            const allButtons = document.querySelectorAll('#options-grid button');
+            allButtons.forEach(btn => {
+                btn.removeAttribute('onclick');
+                btn.classList.add('opacity-50');
+            });
+
+            if (isCorrect) {
+                correctAnswersCount++;
+                playerXp += 10;
+                btnElement.className = "p-4 text-left rounded-xl border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold text-sm transition-all flex justify-between items-center shadow-lg shadow-emerald-500/10";
+                btnElement.querySelector('i').className = "fa-solid fa-circle-check text-emerald-400";
+                
+                AudioSynth.playSuccess();
+                showFeedbackPanel(true, currentQ.explanation);
+            } else {
+                playerHearts--;
+                btnElement.className = "p-4 text-left rounded-xl border-rose-500 bg-rose-500/10 text-rose-400 font-bold text-sm transition-all flex justify-between items-center shadow-lg shadow-rose-500/10";
+                btnElement.querySelector('i').className = "fa-solid fa-circle-xmark text-rose-400";
+                
+                // Shake the card to signal error
+                document.getElementById('question-card-container').classList.add('animate-shake');
+
+                // Highlight correct button
+                allButtons.forEach(btn => {
+                    if (btn.innerText.trim() === currentQ.answer) {
+                        btn.className = "p-4 text-left rounded-xl border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold text-sm transition-all flex justify-between items-center";
+                        btn.querySelector('i').className = "fa-solid fa-circle-check text-emerald-400";
+                    }
+                });
+
+                AudioSynth.playWrong();
+                showFeedbackPanel(false, currentQ.explanation);
+            }
+
+            updateGameStats();
+
+            // Check if player lost all lives
+            if (playerHearts <= 0) {
+                setTimeout(() => {
+                    endGame(false);
+                }, 3000);
+            }
+        }
+
+        function showFeedbackPanel(isCorrect, explanation) {
+            const panel = document.getElementById('game-feedback-panel');
+            const iconContainer = document.getElementById('feedback-icon-container');
+            const title = document.getElementById('feedback-title');
+            const desc = document.getElementById('feedback-desc');
+
+            if (isCorrect) {
+                panel.className = "flex flex-col sm:flex-row justify-between items-center p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 gap-4 animate-fade-in";
+                iconContainer.className = "w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 text-lg";
+                iconContainer.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+                title.innerText = "Jawaban Benar!";
+                title.className = "font-bold text-sm text-emerald-400";
+                speakNarrative("Benar sekali! " + explanation);
+            } else {
+                panel.className = "flex flex-col sm:flex-row justify-between items-center p-4 rounded-xl border border-rose-500/20 bg-rose-500/5 gap-4 animate-fade-in";
+                iconContainer.className = "w-10 h-10 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400 text-lg";
+                iconContainer.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+                title.innerText = "Jawaban Kurang Tepat";
+                title.className = "font-bold text-sm text-rose-400";
+                speakNarrative("Kurang tepat. Penjelasannya: " + explanation);
+            }
+
+            desc.innerText = explanation;
+            panel.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx >= 10 || playerHearts <= 0) {
+                endGame(true);
+            } else {
+                updateGameStats();
+                renderQuestion();
+            }
+        }
+
+        function endGame(completed) {
+            document.getElementById('game-play-screen').classList.add('hidden');
+            document.getElementById('game-finished-screen').classList.remove('hidden');
+
+            const finalXpText = document.getElementById('final-xp-text');
+            const finalRankText = document.getElementById('final-rank-text');
+
+            finalXpText.innerText = `${playerXp} XP`;
+
+            if (completed && playerHearts === 3) {
+                finalRankText.innerText = "👑 Master Geografi Sempurna";
+                finalRankText.className = "text-base font-black text-amber-400 mt-1 block";
+                speakNarrative("Luar biasa! Anda adalah Master Geografi Sempurna.");
+                AudioSynth.playVictory();
+            } else if (completed && playerXp >= 70) {
+                finalRankText.innerText = "🎓 Geograf Unggul";
+                finalRankText.className = "text-base font-black text-emerald-400 mt-1 block";
+                speakNarrative("Selamat! Anda berpredikat Geograf Unggul.");
+                AudioSynth.playVictory();
+            } else {
+                finalRankText.innerText = "🎒 Penjelajah Pemula";
+                finalRankText.className = "text-base font-black text-slate-400 mt-1 block";
+                speakNarrative("Misi selesai! Ayo belajar lagi agar menjadi penjelajah unggul.");
+            }
+        }
+
+        // Copy Helper Util (Standard fallback to avoid iFrame Navigator failures)
+        function copyToClipboard(elementId) {
+            const preElement = document.getElementById(elementId);
+            const textToCopy = preElement.innerText;
+
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = textToCopy;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            
+            try {
+                const successful = document.execCommand("copy");
+                if (successful) {
+                    showToast("Salin Sukses", "Prompt geografi berhasil disalin ke papan klip Anda.", "fa-clipboard-check");
+                } else {
+                    showToast("Gagal Menyalin", "Gagal menyalin secara otomatis.", "fa-circle-xmark");
+                }
+            } catch (err) {
+                showToast("Error", "Browser Anda tidak mendukung fungsi salin cepat.", "fa-circle-exclamation");
+            }
+
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Custom Toast Notification System
+        function showToast(title, msg, iconClass) {
+            const toast = document.getElementById('custom-toast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastTitle.innerText = title;
+            toastMsg.innerText = msg;
+            toastIcon.className = `fa-solid ${iconClass}`;
+
+            // Reset animation
+            toast.classList.remove('opacity-0', 'translate-y-20');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-20');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
